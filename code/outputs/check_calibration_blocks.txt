@@ -1,0 +1,4 @@
+s=1/10: exact upper action 2 in all states; strict lower, upper and threshold rows
+s=1/1000: exact upper action 2 in all states; strict lower, upper and threshold rows
+s=1/1000000: exact upper action 2 in all states; strict lower, upper and threshold rows
+PASS: clone cancellation, strict repaired rows, and the strategic-only side tie

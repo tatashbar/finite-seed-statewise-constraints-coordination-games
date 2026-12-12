@@ -1,0 +1,10 @@
+nonpotential/safe-peel-failure FAIL passes (e,orders,generators,forward,reverse,retained): [(17, 6, 19, 13, 8, 8)]
+nonpotential/cyclic-pool-pass PASS passes (e,orders,generators,forward,reverse,retained): [(17, 6, 25, 13, 13, 17)]
+malformed-budget-control FAIL passes (e,orders,generators,forward,reverse,retained): []
+interactive/positive-reverse-barrier FAIL passes (e,orders,generators,forward,reverse,retained): [(10, 4, 8, 10, 4, 2)]
+interactive/same-actor-pair-pass PASS passes (e,orders,generators,forward,reverse,retained): [(10, 4, 9, 10, 10, 10)]
+interactive/partial-cohort-and-loose-actor PASS passes (e,orders,generators,forward,reverse,retained): [(7, 4, 6, 8, 8, 7)]
+cyclic-pool chart: direct six active-label batches, exact costs (.5,.5,2,2)
+interactive pair chart: direct five active-label batches, exact signed budgets 0
+interactive inward repair: exact product G reserve + strict original/new labels
+PASS exact rational LP supports, paired firings, forward/reverse closure, stop sinks

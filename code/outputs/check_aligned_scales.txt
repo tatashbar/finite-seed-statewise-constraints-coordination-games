@@ -1,0 +1,5 @@
+scale 0: 4-row atom/closure certificate (10, 12, 12)
+scale 0: exact strict threshold/scale rows; charged G support 3, D support 1
+scale 1: 4-row atom/closure certificate (10, 12, 12)
+scale 1: exact strict threshold/scale rows; charged G support 3, D support 1
+strategic-only bonus impossible: active upper scale-1 rows must be strictly positive but sum to zero

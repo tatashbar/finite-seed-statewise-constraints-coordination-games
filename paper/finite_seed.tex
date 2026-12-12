@@ -1,0 +1,802 @@
+\documentclass[11pt]{article}
+% finite_seed.tex -- "When Does a Finite Seed Suffice? Statewise Constraints in Coordination Games".
+% pdflatex only, three passes.
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={When Does a Finite Seed Suffice? Statewise Constraints in Coordination Games},pdfauthor={Tohid Atashbar}]{hyperref}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\urlstyle{tt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{When Does a Finite Seed Suffice?\\[0.6ex] \large Statewise Constraints in Coordination Games}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version v1.0, 12 December 2026}
+
+\makeatletter
+\renewcommand{\@fnsymbol}[1]{\ensuremath{\ifcase#1\or *\or \dagger\or \ddagger\else\@ctrerr\fi}}
+\makeatother
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent We give an exact test for whether a coordination outcome can be implemented with bounded hidden support in a chosen collection of payoff states as an incentive bonus, paid in a reserve state that admits a weakly safe adoption order, vanishes. The hidden support of a state is the number of product components needed to represent the players' private messages conditional on that state. The other states may have arbitrary correlated signals and mixed-sign payoffs. The decision is polynomial in explicit rational payoff tables. A common support constraint cannot in general be checked one state at a time: in a simple game with a reserve state, any proper subset of the other states can be bounded together, but not all of them. Any nonempty downward-closed family of collections of the states other than the reserve arises, in some game with an uncharged reserve state, as the family of collections that can be bounded together. The same test covers free public information when the resource is bounded average log support. We also extend the method, with proofs that state the changes to each step of the main proof, to games in which players choose an endogenous scale as well as whether to cross one strategic threshold; an extension to partially specified terminal laws is only sketched.
+\end{abstract}
+
+\noindent\textbf{Keywords:} information design; smallest equilibrium; binary-action supermodular games; finite signal structures; nonnegative rank; continuous Petri nets.
+
+\noindent\textbf{JEL codes:} C72, D82, D83.
+
+\section{Introduction}
+A private information design may require an increasing number of possible messages as a small incentive bonus disappears. Which payoff states actually need this extra freedom? Restrictions can differ from one state to another. A designer might cap the number of hidden scenarios in a regulated state while allowing arbitrary correlation elsewhere. Testing each constrained state separately is not sufficient because one design must obey all of those caps at once.
+
+We give a simultaneous test. For every positive bonus, the target state-by-state outcome law must be implemented exactly in the least equilibrium. We ask whether the number of hidden scenarios can be bounded by one constant in each of a selected set of states as the bonus decreases. Conditional on a scenario and the state, private messages are independent; their individual alphabets need not be finite. In unconstrained states the messages may be arbitrarily correlated. The bonus is paid in a reserve state with prescribed full adoption. The reserve state needs a weakly safe adoption order, not dominance at every rival profile. A positive bonus makes that order strict.
+
+The test uses signed flows on a subset graph for each state. An edge records one player's move and its gain at that point in the adoption order. In a constrained state, a single step is the elementary unit. In an unconstrained state, a whole segment of the order can be grouped. Subset path flows encode these segments without listing all paths. Reachability in both directions, together with the balance constraints, decides whether finite groups suffice. The proof distinguishes finite feasibility at each positive bonus from bounded capacity across bonuses.
+
+A simple example makes the joint restriction visible. There are two players, a reserve state, and several other states with identical payoffs (Section~\ref{sec:path-batch-joint-only} for two such states, and Proposition~\ref{prop:families} for any number). Any proper subset of those other states can satisfy fixed support caps together. Imposing the caps in all of them is impossible as the bonus vanishes. The difference is not caused by a different action target or by a cap on the number of public branches. More generally, every nonempty downward-closed family of collections of the states other than the reserve is the family of jointly chargeable collections of some game with an uncharged reserve state (Proposition~\ref{prop:families}).
+
+We show which parts of the argument survive a richer action space. Under one strategic threshold and aligned lower and upper menus, each type chooses its scale endogenously before deciding which side of the threshold it uses. The test then has several payoff comparisons per type instead of one. The reserve must supply the scale comparisons as well as the gain from crossing the threshold. Calibrated copies of a reserve state also allow distinct lower and upper optima for the same type. These extensions (Theorem~\ref{thm:path-batch-scales} and Proposition~\ref{prop:nonaligned}) are proved by stating the changes to each step of the proof of Theorem~\ref{thm:statewise-path-batch}. An extension to partially specified terminal laws is only sketched (Section~\ref{sec:partial}).
+
+\paragraph{Related work.}
+Morris, Oyama and Takahashi \cite{MOT} use sequential obedience to characterize least-equilibrium implementation in binary-action supermodular games. They leave open the smallest number of types needed to implement a given outcome \cite[Section~6.5]{MOT}. Their Supplemental Appendix~B.2.4 constructs finite type spaces whose size depends on the probability of the dominance state, the degree of dominance and the slack in sequential obedience. It also shows (Proposition~B.5) that with at most $K$ types per player in every state, the implementable outcomes become trivial as the probability of the dominance state vanishes. Here the prior is fixed, an incentive bonus in a reserve state vanishes, the target is held exactly, and the bound applies only to the number of hidden product components in a chosen set of states. Our reserve is a finite form of their grain-of-dominance construction \cite[Theorem~A.1(2) and Supplemental Appendix~B.2.4]{MOT}, and a weakly safe order is a one-state, weak form of their sequential dominance states \cite[Supplemental Appendix~B.2.6, Proposition~B.6]{MOT}. For public information, their Proposition~B.4 (Supplemental Appendix~B.2.3) shows that adversarial information sharing reduces the designer to public signals; our public result concerns a support charge instead. Mathevet, Perego and Taneva \cite{MPT} study information design under adverse equilibrium selection. Li, Song and Zhao \cite{LSZ} obtain optimal policies in a regime-change game with a continuum of agents as limits of policies with finitely many signals. We ask a different question about the resource required to implement an exact target, holding the target fixed as the game approaches a funding boundary.
+
+Much of the machinery used here is taken from companion texts by the same author. The representation of a private signal structure as a transport of probability over subsets of adopters, the pooled condition for inactive types, forward and backward support tests with maximal supports found by linear programs and pruning, finite execution by a forward prefix, equal interpolated blocks and a reversed backward suffix, the serialization of measurable types by steps of the best-response iteration, and the passage from bounded alphabets to a limiting weak chart by compactness are in \cite{AtFinite} (Sections~3 to~6, Lemmas~1 and~2). In a charged state the moves of one player in a firing are nonnegative combinations of the elementary moves used there: singletons of nonnegative gain and same-player pairs of a positive and a negative edge. The closure argument for finite weak charts also appears in \cite[Lemma~4]{AtCapacity}, and strict repair of a weak chart by a fixed seed in \cite[Lemma~2]{AtCapacity} and \cite[Lemmas~1 and~2]{AtExpected}. Bounds on the number of messages are in \cite{AtRate}, and costs of private messages measured by entropy and by total correlation in \cite{AtExpected,AtCorr}. When every state is charged, Theorem~\ref{thm:statewise-path-batch} combines these steps with a reserve in the good state. What is new here is the vanishing-bonus question with a fixed exact target; hidden support charged state by state, with entire path segments as atoms in uncharged states and their polynomial multicommodity representation; the first-exit proof of necessity for bounded mixtures of product laws; the result for free public disclosure under expected log support; the charge families of Section~\ref{sec:charge-families}; and the extensions to endogenous scales in Section~\ref{sec:path-batch-scales}.
+
+The inventory component follows the characterization of reachability in continuous Petri nets by a nonnegative solution of the state equation whose support is fireable forward from the initial marking and backward from the final one, together with its polynomial pruning algorithm \cite[Theorem~20, Algorithm~2 and Proposition~27]{FH}; see also \cite{BFHH}. Our firings are cones with equality rows for tight players and multi-player paths in uncharged states, so the result is proved directly rather than quoted. The multiple-comparison extension keeps the identity of a player's privately chosen scale in this accounting.
+
+The support of a product-mixture representation differs from common entropy or common information \cite{KLE,Wyner}: these works measure the rate or entropy of a common variable that makes given variables conditionally independent, while hidden support counts its values. For two players and finite alphabets, the hidden support of a state is the nonnegative rank \cite{CohenRothblum} of the joint law of the messages in that state, and for more players a nonnegative tensor rank; computing the nonnegative rank is hard in general \cite{Vavasis}. The test here decides only whether this rank can stay bounded along the bonus sequence for a fixed target, not its value. We also choose the signal law rather than taking the distribution to be synthesized as given.
+
+\section{A finite test with arbitrary statewise charges}
+\label{sec:path-batch}
+
+Let \(N\) be the finite set of players and \(\Theta\) the finite state
+space, with fixed positive probabilities \(p_\theta\).
+Player \(i\)'s gain from adopting against a set \(S\) of adopting
+rivals is \(v_i^\theta(S)\), weakly increasing in \(S\).
+We prescribe the exact coalition law \(\nu_\theta\) in each state.
+A designated reserve state \(G\) has prescribed full adoption.
+Assume that \(G\) has a \emph{weakly safe order}: for some permutation
+of \(N\), each player's raw gain when only its predecessors have
+adopted is nonnegative. No restriction is imposed on its gains at
+other rival sets. The usual assumption \(v_i^G(S)>0\) for all \(i,S\)
+implies this condition. The perturbation adds \(s_i>0\) to player
+\(i\)'s gain at every rival set in \(G\), leaving all other gains,
+probabilities and targets fixed. We study positive \(s\to 0\).
+
+The outcome is the least Bayesian equilibrium, obtained by iterating
+strict adoption from all low. A conditional private experiment has
+hidden support at most \(K\) if its joint type law is a mixture of at
+most \(K\) product laws. Factors may have arbitrary standard Borel
+supports. A chosen subset \(C\subseteq\Theta\) of states is charged;
+states outside \(C\) may use arbitrary dependence. In particular,
+the reserve state can be charged or uncharged. With a free public
+disclosure \(Q\), the corresponding charge in state \(\theta\in C\)
+is \(\mathbf E[\log K_\theta(Q)\mid\theta]\), where \(K_\theta(q)\)
+is a conditional private seed cardinality in a specified
+representation. Both the public disclosure and private factors may
+be standard Borel.
+
+The necessary pooled inactive condition is
+\begin{equation}
+ \sum_{\theta\ne G}p_\theta
+       \sum_{A:\,i\notin A}\nu_\theta(A)v_i^\theta(A)\le0
+ \qquad(i\in N).
+ \label{eq:batch-low}
+\end{equation}
+Indeed, sum the actual terminal incentive over the inactive types of
+\(i\). Conversely, we can use one pooled inactive label for \(i\) and
+obtain precisely this terminal incentive. No inactive label needs
+mass in \(G\). This is the pooled condition of \cite[Section~3, condition~(1)]{AtFinite}, with no inactive mass in the reserve state.
+
+\subsection{The path-batch criterion}
+\label{sec:path-batch-criterion}
+
+In each state use the subset graph with activation edges
+\(S\longrightarrow S+i\) for \(i\notin S\), carrying with them the raw
+gain \(v_i^\theta(S)\) in coordinate \(i\). Add a zero-gain stop edge
+\(A\longrightarrow A^\dagger\) at each positive target coalition.
+The initial inventory has \(p_\theta\) at the empty set of state
+\(\theta\) and the terminal inventory has \(p_\theta\nu_\theta(A)\)
+at its sink \(A^\dagger\). A path is an order of an active coalition.
+This is the transport over subsets of adopters of \cite[Section~4]{AtFinite}, with stop edges added.
+
+An \emph{atom} is a single activation edge in a charged state, any
+nonempty path of activation edges in an uncharged state, or a single
+stop edge in either. Its gain vector is the sum of its edge gains.
+An atom transfers mass directly between its endpoints; it need not
+leave inventory at any intermediate place. Let \(D\) denote the
+endpoint incidence matrix and \(M\) the matrix of gain columns.
+A static feasible count vector \(f\ge0\) satisfies the inventory
+state equation and \(Mf\ge0\). A player is tight for \(f\) if its coordinate of
+\(Mf\) is zero and loose otherwise. For a static feasible vector \(f\), its support is the set of atoms with \(f>0\) and \(I_0\) is its set of tight players. A \emph{batch firing} for \(f\) is any nonnegative vector \(x\) on that support satisfying
+\begin{equation}
+ (Mx)_i=0\quad (i\in I_0),\qquad
+ (Mx)_i\ge0\quad(i\notin I_0).
+ \label{eq:batch-cone}
+\end{equation}
+Its input and output places are the respective endpoints of all its
+positive atoms. The forward closure starts from the positive initial
+places and repeatedly adds outputs of any firing whose inputs are
+already present. The backward closure starts from the positive
+terminal places and reverses endpoint transfers, without changing
+gain columns. The vector \(f\) \emph{wins} if every endpoint of an atom in its support is in both closures, and the path-batch criterion wins if some static feasible vector wins.
+
+In a charged state the cone \eqref{eq:batch-cone} restricted to one player's edges is generated by singletons of nonnegative gain (of zero gain if the player is tight) and same-player pairs of a positive and a negative edge, the elementary moves of \cite[Section~4]{AtFinite}. The two closures are of the same kind as the support tests of \cite[Lemma~1]{AtFinite} and the closures of \cite[Lemma~4]{AtCapacity}; here a firing is a cone vector with equality rows for tight players, and atoms in uncharged states are whole paths.
+
+\begin{theorem}[Bounded statewise private support]
+\label{thm:statewise-path-batch}
+Suppose \eqref{eq:batch-low} and weak ordered-flow feasibility hold,
+where the latter means there is a lottery over orders of the
+prescribed coalitions with nonnegative aggregate raw gain for every
+player. The following conditions are equivalent.
+\begin{enumerate}
+\item Along some positive sequence \(s\to0\), exact implementations
+without a public disclosure have uniformly bounded hidden support
+in every charged state.
+\item Along some such sequence, exact implementations with a free
+public disclosure have uniformly bounded conditional expected
+log support in every charged state.
+\item The path-batch criterion wins.
+\end{enumerate}
+When these conditions hold, for every positive bonus vector \(s\) one can use finite private alphabets, without a public disclosure, with a bound on the charged-state support that does not depend on \(s\). If they fail,
+there is no sequence of such implementations on which all charged
+support bounds, or all charged expected-log bounds, stay bounded.
+For rational explicit payoff and target tables the test is
+polynomial time. With every state charged it also decides uniform
+boundedness of the observable alphabet. In general a win for some
+charged states need not bound the observable alphabet.
+\end{theorem}
+
+If the inactive condition fails, there is no implementation at
+any positive \(s\). If weak ordered-flow feasibility fails, there
+cannot be implementations along any \(s\to0\): compactness of the
+finite ordered-coalition lottery and summation of the active bills
+give weak feasibility in the limit. Conversely, with weak
+feasibility and \eqref{eq:batch-low}, finite implementations exist
+at every positive \(s\) without any prescribed support bound.
+Indeed, with no state charged, the full activation paths form one
+firing and stops form another, so the criterion wins with \(C=\varnothing\). The realization and reserve argument
+of Section~\ref{sec:path-batch-sufficiency} applies. Thus the substantive issue in the theorem is
+boundedness, not feasibility at a positive bonus.
+
+If \(G\) has strictly positive gains against every rival set and
+its target is not prescribed, full adoption in \(G\) may be imposed
+without loss. In state \(G\) only, injectively relabel all inactive
+types as new pure-\(G\) types. This is a local operation preserving
+conditional product structure. It removes strictly favorable
+\(G\)-mass from old inactive labels, leaves their prescribed
+non-\(G\) behavior intact, and does not harm old active incentives.
+The new labels adopt in \(G\). This reduction is not asserted for
+a merely weakly safe reserve with a free \(G\) target.
+
+The proof of Theorem~\ref{thm:statewise-path-batch} occupies Sections~\ref{sec:path-batch-algorithm} to~\ref{sec:path-batch-sufficiency}: the decision procedure and its running time, necessity without and with public disclosure, and sufficiency. The claim on observable alphabets is proved at the end of Section~\ref{sec:path-batch-sufficiency}, and the example of Section~\ref{sec:path-batch-joint-only} shows that a win for some charged states need not bound the observable alphabet.
+
+\subsection{Polynomial decision without enumerating paths}
+\label{sec:path-batch-algorithm}
+
+Start from all endpoint-pair classes; in a given uncharged state
+a class contains every allowed path with specified endpoints
+\(S\subsetneq T\). Stops and charged edges have separate classes.
+With the present classes, solve static feasibility and find the
+maximal feasible support and maximal loose set. Averaging
+individual positive witnesses attains both simultaneously. Use
+them to compute the two closures. Delete classes whose endpoints
+are not in both closures and repeat. If static feasibility fails, the criterion fails. This is the pruning scheme of \cite[Algorithm~2]{FH} and \cite[Section~6]{AtFinite}, applied to classes and cones.
+
+A winning vector is never cut. Let \(g\) be a static feasible vector that wins and whose atoms lie in present classes. The maximal support contains the support of \(g\), and the maximal loose set contains the loose set of \(g\), so the tight set of the maximal vector is contained in that of \(g\). Every firing for \(g\) is therefore a firing for the maximal vector: enlarging the support or loosening a tight equality to a nonnegative inequality only enlarges the cone. Hence both closures of the maximal vector contain those of \(g\), and no class containing an atom of the support of \(g\) is deleted.
+If feasibility persists and no class is deleted, the average of the positive witnesses, written as a path vector positive on every supported path by the decomposition argument below, is a static feasible vector with the maximal support and the maximal loose set; its support and tight set are the ones used for the closures, and it wins. So the procedure accepts exactly when the criterion wins.
+
+For each allowed uncharged pair \((S,T)\), use a commodity with
+amount \(x_{ST}\) and nonnegative internal arc flows on the
+interval of the subset graph from \(S\) to \(T\). Impose flow
+conservation in this interval with supply \(x_{ST}\) at \(S\)
+and demand \(x_{ST}\) at \(T\). Only \(x_{ST}\) enters the global
+inventory state equation; all internal arcs enter the gain
+constraints linearly. Keep the ordinary variables for charged
+singletons and stops. A path can be positive in a static witness
+if and only if all its commodity arcs can be positive
+simultaneously. The reverse direction follows by taking a tiny
+path amount from a jointly positive arc flow and decomposing
+its residual in the acyclic interval.
+
+With these maximal commodity arc supports, one forward-closure
+step restricts to commodities whose starts are already present,
+imposes \eqref{eq:batch-cone} and internal flow conservation
+but no global marking equation, and asks by linear programming
+which output amounts can be positive. The reverse closure instead
+restricts ends. A fixed number of subset indices and an actor
+index describes each variable, so their number is polynomial
+in the explicit table size. There are at most as many strict
+pruning steps as classes, and each closure has at most as many steps as places. Linear programs with rational data are solved in polynomial time \cite{Khachiyan}. This is not a polynomial claim for
+succinctly encoded payoffs.
+
+One fact about supported paths is needed below. Whenever two
+positively supported uncharged atoms in the same state concatenate,
+their concatenation is allowed and positively supported too.
+Pruning acts only on endpoint pairs; the concatenated path's
+outer endpoints have survived every pass. In a static witness
+positive on both atoms, replace a tiny equal amount of the two
+by the concatenation. The intermediate endpoint cancels, and
+the aggregate gain vector is unchanged. This proves the claim
+at every pruning pass. It does not make an intermediate place
+of a single path available for subsequent firings.
+
+\subsection{Necessity: compact ranks and the first exit}
+\label{sec:path-batch-necessity}
+
+Consider exact implementations at positive \(s\to0\) with bounded
+charged-state support. In each implementation serialize strict
+adoptions by step of the best-response iteration and then by actor, as in \cite[Section~6, measurable signals]{AtFinite}. Serialization cannot reduce
+active gains. An actor's batch in a given step receives a disjoint
+rank interval of length equal to its combined-state active
+probability divided by \(n=|N|\), in the serialized order. Replace
+its active types locally by independent uniform jitter in that
+interval, and give its inactive types the isolated rank \(\infty\).
+Zero-mass batches may be omitted. Gains in a batch are pooled,
+and every pooled perturbed signed gain is nonnegative. At this
+analytical step, the rank is only a representation of the
+implementation. This representation preserves the conditional
+product property. Each actor's active rank marginal is bounded
+by \(n\) times Lebesgue measure; its conditional marginal in
+state \(\theta\) is bounded by \(n/p_\theta\) times that measure.
+The increasing union of the finite strict iteration steps suffices for
+standard Borel types by bounded monotone convergence.
+
+Compactify the statewise joint laws of ranks and of the finite
+realized ordered coalition, as in the necessity part of \cite[Lemma~2]{AtFinite}. In a charged state take subsequential
+limits of the bounded number of mixture weights and product
+factors. Positive-weight limiting components have atomless active
+marginals, by the uniform density bounds, and remain products.
+Refine each of them by its actual active coalition; this preserves
+products because activity is a rectangle of individual active
+flags. The refinement also fixes the reverse starting coalition.
+In an uncharged state the stored finite mode still respects all
+strict rank comparisons and orders any numeric ties. It is not
+a message. All active one-dimensional marginals remain atomless.
+
+For each actor, integrate its raw gain at its move, evaluated
+using the stored order, against a nonnegative continuous function
+of its own active rank, extended by zero to \(\infty\). These
+integrals converge by compactness of the joint rank and finite
+mode record. The bonus contribution goes to zero, so the limiting
+signed own-rank measure is nonnegative. A tight actor has a
+zero signed measure. This holds for every measurable own-rank
+interval since nonnegative continuous tests characterize
+nonnegative measures.
+
+Split the limiting paths into \emph{actual atoms}: charged
+singletons and, in uncharged states, maximal consecutive blocks
+with the same numeric rank, with their stored internal order.
+Stops are separate. These expected counts form a feasible
+static vector \(f\). Consider any pass of the procedure of Section~\ref{sec:path-batch-algorithm} at which every atom of the support of \(f\) lies in a present class, and let \(I_0\) be the tight set of the maximal vector at that pass. It is contained in the tight set of \(f\), so the actors in \(I_0\) have zero signed measures. Fix the forward closure \(R\) of that pass. We show that no
+positive-probability actual atom can leave \(R\) at its endpoint.
+
+Suppose otherwise and let \(a\) be the essential infimum of
+the numeric rank of the first such exit, over scenarios with an
+exit. Stops cannot cause a first exit, and no finite rank has
+an atom, so the position at cutoff \(a\) is in \(R\) almost
+surely. For \(t>a\) perform the following extraction.
+In a charged scenario, retain its edges in \((a,t]\) through
+and including its first exit, discarding any subsequent edges.
+In an uncharged scenario, concatenate its entire portion in
+\((a,t]\) into one supported atom, if nonempty; its interior
+may visit places outside \(R\). Each retained atom starts in
+\(R\). If \(B_C(t)\) is the charged probability mass of first
+exit by \(t\) and \(O_U(t)\) is the uncharged mass in a place
+outside \(R\) at cutoff \(t\), the retained atoms with outside
+endpoints have total mass \(B_C(t)+O_U(t)\). We count occupancy
+at the cutoff rather than an uncharged excursion that has
+already returned.
+
+The omitted charged mass is \(o(B_C(t))\) as \(t\downarrow a\).
+To see this, take an actor in a refined charged product component
+whose edge is omitted. Its rank is in \((a,t]\), after an
+earlier exit caused by a different actor. Moving its own rank
+beyond \(t\), while holding the other ranks fixed, preserves
+the earlier exit. By conditional independence the omitted event
+has probability at most the component's first-exit probability
+times the ratio of this actor's marginal probability of
+\((a,t]\) to that of \((t,1]\). This ratio tends to zero, or the
+numerator is identically zero if there is no mass above \(a\).
+There are only finitely many refined components and actors.
+Thus the extracted gain vector violates
+\eqref{eq:batch-cone}, if at all, by \(o(B_C(t))\) in each
+coordinate, since the full-interval signed measures are
+nonnegative and vanish for tight actors.
+
+To quantify the contradiction, consider the cone restricted
+to supported atoms starting in \(R\). If any candidate atom
+has an outside output, normalize the total count of those
+atoms to one and minimize a single nonnegative allowance for
+violations of the equalities and inequalities in
+\eqref{eq:batch-cone}. The minimum is attained by linear
+programming and is positive, because an exact firing making
+an outside output would put it in \(R\). By homogeneity the
+extracted crossing mass is at most a fixed constant times its
+violation. It follows that
+\(B_C(t)+O_U(t)\le o(B_C(t))\), and both masses vanish for all
+\(t\) sufficiently close to \(a\).
+But a first uncharged exit persists at a distinct endpoint
+until its next distinct rank, or until the end of the numeric
+rank interval if no further activation remains. Its rank is
+less than one almost surely. Positive exit mass arbitrarily
+near \(a\) therefore entails positive outside occupancy at
+some nearby cutoff, by integration over cutoffs. The charged
+case is immediate from \(B_C(t)\). This contradiction proves
+forward reachability. Reverse the stored order and replace
+each active rank by \(1-r\) for the backward argument. Reverse
+stops are zero moves, and the refined charged coalition fixes
+the reverse initial subset when a rank is moved.
+
+Every actual positive endpoint therefore survives each pruning
+pass, and no class containing an atom of the support of \(f\) is deleted. Static feasibility persists at every pass, so the procedure stops with a winning vector and the criterion wins.
+
+\subsection{Necessity with a free public disclosure}
+\label{sec:path-batch-public}
+
+For each branch of \(Q\), use its posterior vector \(p\) and
+normalize ranks by its combined-state active probabilities.
+Record \(p\), its statewise laws of ranks and finite modes,
+and \(w_\theta=1/K_\theta(Q)\) for charged states, taking
+\(w_\theta=0\) for infinite support. These variables lie in a
+compact metrizable space; a zero-posterior state may be
+recorded arbitrarily. The serialization and rank kernels are
+measurable in \(Q\), as the strict iteration steps are measurable and
+there are countably many batches. The distribution of the
+branch record has a subsequential weak limit, and we may
+represent this convergence almost surely.
+
+At each charged state the function
+\(p_\theta\log(1/w_\theta)\) is nonnegative and lower
+semicontinuous, with \(0\log(1/0)=0\).
+Its mean before taking limits is the fixed state probability
+times its bounded conditional expected log support.
+Consequently, by Fatou's lemma, a limiting branch has finite support for every
+posterior-positive charged state almost surely. At such a
+branch the corresponding support coordinate is eventually
+constant, and posterior probabilities stay bounded away
+from zero. The factor limit and density arguments above apply
+there. Raw own-rank measures are nonnegative branchwise:
+test against a countable dense family of nonnegative continuous
+functions, using the finite stored modes for continuity and
+the vanishing good-state bonus for the error bound.
+
+Integrate the actual Borel tie-block counts of the limiting
+branches, weighted by their posterior vectors within each branch.
+They match the global initial and exact target inventories,
+since both the posterior and its finite coalition-law moments
+converge in mean. All total gains are nonnegative, and a globally
+tight actor has locally zero signed measure almost surely.
+The inactive condition still concerns only the pooled terminal
+law.
+
+Induct now on the \emph{global} pruning passes of the criterion,
+maintaining this integrated actual count vector. At a pass,
+take its global maximal support, global tight set and either
+of the two closures. Almost every branch uses only globally
+supported actual atoms and starts at globally allowed sources
+(or sinks in reverse). Any consecutively merged atoms used by
+its cutoff proof are also globally supported, by the replacement
+argument. Apply that proof within the branch, relative to the
+\emph{global} closure and tight set. The charged little-\(o\)
+estimate is branchwise; no uniform bound on local support is
+needed. No endpoint of the integrated vector can be pruned.
+Thus the test wins in finitely many passes, without selecting
+local witnesses or treating locally synthesized paths as
+actual branch masses.
+
+\subsection{Finite execution and a genuine funding reserve}
+\label{sec:path-batch-sufficiency}
+
+Take a winning static count vector \(f\). Its firings are supported on its own support, where \(f\) is positive; the procedure of Section~\ref{sec:path-batch-algorithm} produces such a vector positive on every supported atom, and any winning vector serves. There are finite sequences
+of forward and backward firings certifying endpoint reachability.
+Execute each with small amounts, preserving all previously positive
+inventory and reaching every used endpoint with positive inventory.
+Choose these amounts small enough that, after subtracting both
+sequences from the static vector, every residual atom count is
+nonnegative and every loose total remains nonnegative. Tight
+totals remain zero. The residual state equation connects two
+markings strictly positive on all used endpoints. Fire the
+entire residual vector in \(J\) equal batches: the markings
+at batch endpoints follow the straight segment, and \(J\)
+large enough makes each batch's total input consumption
+smaller than the available marking. Complete the forward undoing
+of the backward sequence. All input inventory for a firing is
+taken from the pre-firing marking; its outputs are not reused
+within that firing. These three steps are those of the sufficiency proof of \cite[Lemma~1]{AtFinite} (see also \cite[Lemma~4]{AtCapacity}), here with cone firings and path atoms.
+
+Follow the histories of the finitely many pieces of inventory.
+A scenario in a charged state activates at most one actor
+per batch, and in an uncharged state it has a single ordered
+path for each batch it uses. Give active labels a macro date
+equal to their batch and a subordinate micro rank. Conditional
+on its final macro-history tuple, each charged scenario draws
+private micro ranks independently, each uniformly in
+\(\{1,\ldots,L\}\). Thus the charged mixture uses a fixed
+finite number of macro-history keys, regardless of \(L\).
+For an uncharged path, draw one common \(U\) uniform in
+\(\{1,\ldots,L\}\) and give its actors ranks \(U+j\), where
+\(j\) is the position in that path. This orders its activations
+strictly while preserving its entire within-scenario chronology.
+At interior ranks \(n+1,\ldots,L\), each signed bill is the
+original nonnegative macro bill divided by \(L\). Only a
+bounded number of endpoint ranks per actor and date can
+have deficits. Their total is \(O(1/L)\) for the fixed macro
+chart. Stops are just accounting; pool all inactive types
+of each actor into one label.
+
+Take a small conditional \(G\)-reserve mass \(\tau>0\) and
+scale down the entire nominal \(G\) chart by \(1-\tau\).
+Let \(W\ge0\) bound the original \(G\) gains above.
+At each original \(G\) label the change in its contribution
+per unit old \(G\)-mass is bounded below by
+\((1-\tau)s_i-\tau W\), which can be made nonnegative for
+every actor. This comparison also holds when some original
+gains are negative.
+
+To use the reserve, split it into one cohort for each funded
+actor \(i\). In that cohort, give the predecessors of \(i\)
+in the fixed weakly safe \(G\)-order distinct pure-\(G\) labels
+arranged before every nominal date. Give its successors distinct
+pure-\(G\) labels after every nominal date, again in the safe
+order. These pure labels identify the cohort as well as its
+position. Actor \(i\) draws from the nominal labels for which
+it needs credit. Any unused mass can go to its own pure
+\emph{middle} label, after the nominal dates but before the pure
+successors. Thus each cohort is a product component: only its
+designated actor need randomize. Its contribution at every
+funded nominal label is at least \(s_i\) per unit mass, since
+the designated actor sees the safe predecessor set. The pure
+labels also have strict gains after the bonus. Choose \(L\)
+large enough that the endpoint deficits for each actor are
+less than half of the funds available in its cohort. Use the
+remainder to give a strictly positive crumb to every nominal
+active label. If the reserve state is charged, this adds only
+\(n\) product components, independent of \(L\) and \(s\).
+This reserve plays the role of the grain of dominance in \cite[Theorem~A.1(2) and Supplemental Appendix~B.2.4]{MOT} and of the fixed strict seed in \cite[Lemma~2]{AtCapacity}.
+
+Every active label now has strictly positive gain against its
+planned predecessors. Each inactive label satisfies
+\eqref{eq:batch-low} at the planned terminal outcome. By
+complementarity it cannot activate earlier. More explicitly,
+the prescribed terminal action profile is a best-response
+fixed point: planned active types strictly favor adoption
+there, and inactive types weakly favor staying low. The least
+fixed point cannot exceed it, and induction over the pure early
+labels, the numerical labels, the middle labels, and the pure late labels shows that
+the least fixed point reaches it. The exact target laws follow.
+Nothing except \(G\) was used for reserve funding, and all its
+cohorts still yield full adoption.
+
+The construction works at every positive bonus vector \(s\): \(\tau\) and then \(L\) are chosen for the given \(s\), while the macro chart, and with it the number of macro-history keys, does not depend on \(s\). So the charged-state support is bounded by the number of keys plus \(n\), for every \(s\).
+This proves sufficiency without public disclosure, hence also
+with public disclosure. If every state is charged, no micro
+separation is needed, since every atom is a singleton. The same
+finite macro labels and pure reserve labels work uniformly
+as \(s\to0\), proving the claim about bounded alphabets.
+Conversely, a bounded alphabet gives bounded latent support
+by using deterministic product components. With genuinely
+uncharged states, the number of numeric labels used to split
+within-path batches can grow even when all charged-state hidden
+support bounds are constant.
+
+\subsection{Separate state bounds do not combine}
+\label{sec:path-batch-joint-only}
+
+There are two players and three equally likely states,
+\(B_1,B_2,G\), with full adoption prescribed in each.
+In either \(B_j\) the gain from being first is \(-2\) and
+the gain from being second is \(+1\); in \(G\) it is constantly
+\(+1\) before the bonus. Either \(B_j\) can be charged separately
+with bounded support if the other bad state and \(G\) are
+uncharged. For example, with \(B_1\) charged, the first firing
+uses the first mover of each \(B_1\) order, each with mass
+\(1/6\), together with full \(G\)-paths. This gives each
+player \(-1/3+1/3=0\). The second firing uses the \(B_1\)
+second movers together with the two full \(B_2\)-paths in equal
+amounts, giving \(1/6-1/6=0\) per player. The second construction
+interchanges the bad states. Both schedules end with stops. Each
+player's total raw gain is zero, so both players are tight, and every firing above has zero gain for each player.
+The same holds when \(G\) is charged as well: replace the first firing by two, the first edges of the two \(G\)-orders (mass \(1/6\) each) with first movers of \(B_1\) of mass \(1/12\) each, then the second edges of the \(G\)-orders with the remaining \(B_1\) first movers; each of these gives each player \(1/6-1/6=0\).
+
+There is no common support bound when both bad states are
+charged, even with free public disclosures. By necessity and
+the weak macro realization, such a bound would give a finite
+weak accounting chart with singleton paths in both bad states.
+Total raw gain summed across the two players is zero under
+the prescribed target, so each player's bill at each macro
+label would have to vanish. Consider the last macro label at
+which a bad-state actor adopts. The last actor for each
+bad-state history using that label is a second mover, since
+different moves in a charged history occupy different macro
+dates. In particular, an actor present at this label has
+strictly positive bad-state gain there and no negative
+bad-state contribution. Its \(G\)-gain, if any, is nonnegative.
+That bill cannot vanish. The contradiction concerns joint
+boundedness, not feasibility for positive bonuses: a large
+uncharged bad-state chart can supply the needed cancellations
+at arbitrarily fine ranks.
+
+So in this game the jointly chargeable collections are exactly those that do not contain both \(B_1\) and \(B_2\). In particular, each proper subset of \(\{B_1,B_2\}\) can be charged, but not \(\{B_1,B_2\}\) itself. A win with \(B_1\) charged therefore does not bound the observable alphabet: a bounded alphabet would bound the hidden support in every state, \(B_2\) included.
+
+\subsection{Which collections of states can be charged?}
+\label{sec:charge-families}
+
+For a fixed game, the collections of states that can simultaneously have bounded support form a downward-closed family. Beyond downward closure there need not be any simple rule for combining individually feasible collections.
+
+\begin{proposition}[Charge families]\label{prop:families}
+Let \(\mathcal D\) be any nonempty downward-closed family of subsets of \(m\) ordinary state labels. There is a binary-action game with one additional uncharged reserve state and an exact target for which the jointly chargeable collections are precisely \(\mathcal D\). This remains true with free public disclosure and the expected-log-support charge. Selecting at least a prescribed number of chargeable states is therefore NP-hard when additive payoff gains are supplied succinctly.
+\end{proposition}
+
+\begin{proof}
+Use equal priors on the \(m\) states and the reserve \(G\). For each inclusion-minimal forbidden set \(F\) (a set not in \(\mathcal D\) all of whose proper subsets are in \(\mathcal D\)), introduce a disjoint pair of actors, with no payoff interaction across pairs. In each state in \(F\), that pair has gains \(-2\) for its first mover and \(+1\) for its second. Its target there is full adoption. In \(G\) both have constant gain \(|F|/2\), and both are prescribed to adopt. Elsewhere both have constant gain \(-1\) and are prescribed to stay low. If \(\mathcal D\) contains every subset, use instead a single player with gain \(1\) and full adoption in \(G\) and gain \(-1\) and no adoption elsewhere; this player is loose, its singleton edges in \(G\) are firings, and every collection is chargeable. For each pair the inactive condition \eqref{eq:batch-low} holds, since its inactive types face gain \(-1\), and with equal orientations each actor's total raw gain is \(-|F|/(2(m+1))+|F|/(2(m+1))=0\), so weak ordered-flow feasibility holds and both actors are tight.
+
+For this pair write \(q=|F|/(m+1)\) for the total mass of its ordinary adopting states. If all these states are charged, the last-bad-label contradiction from Section~\ref{sec:path-batch-joint-only} applies: total raw gain is zero and a last charged adoption has positive gain. The public result rules out restoration by free announcements. If some such state is uncharged, let \(u>0\) be the total mass of the uncharged ones. Use equal orientations of the two possible orders. The reserve
+supplies combined gain \(q\). Write \(\ell=q-u\) for the mass of charged
+adopting states. Start \(\min\{\ell,q/2\}\) of their histories using exactly
+the corresponding fraction of the reserve. A start costs 2 per unit
+mass. At each later batch start \(z=\min\{\text{unstarted mass},
+\text{pending mass}/2\}\) and finish \(2z\) units of pending histories,
+which pays their starting cost exactly. If there is still unstarted
+mass, the pending mass has just halved, so cumulative starts approach
+\(q\) geometrically until the required \(\ell<q\) is reached in finitely many
+batches. At that point finish all pending charged histories and use all
+unused reserve mass. Together they provide combined gain \(q-\ell=u\),
+since completed charged paths cost \(\ell\) in total and every earlier batch is balanced. At the same batch
+use the full paths of all uncharged adopting histories, which cost
+exactly \(u\). Symmetry splits every bill equally between the actors.
+This is a finite balanced path-batch chart: every batch is a firing with zero gain for both actors, its inputs are present when it is used, and read backwards from the terminal places every batch has its outputs present. Its total is therefore a winning static vector.
+
+Each pair therefore rules out exactly the supersets of its forbidden set. Combine their winning charts independently conditional on each state. Their product mixtures have bounded support in all common charged states. Conversely, projecting any proposed design onto a pair gives a design for that pair because payoffs involve only the pair; its jointly charged states retain the support bounds, since the projection of a mixture of \(K\) product laws is a mixture of \(K\) product laws, also conditional on a public disclosure. The least equilibrium therefore reproduces the pair's target under the marginal design. The resulting family is precisely \(\mathcal D\). Taking minimal forbidden sets to be a graph's edges gives independent sets; the pairwise gains have a polynomial-size additive encoding. This hardness does not concern the test for a fixed set on a full payoff table.
+\end{proof}
+
+\section{Endogenous scale choices at one strategic threshold}
+\label{sec:path-batch-scales}
+
+The finite test does not require adoption to be a player's only economic choice. Consider player \(i\) with actions \((e,k)\), where \(e\in\{0,1\}\) is the side of a threshold and \(k=0,\ldots,m_i-1\) is a scale. Order all lower-side actions before all upper-side actions, with scales increasing within each side. Write the stage payoff as
+\[
+u_i(e,k,a_{-i},\theta)
+=v_i(k,\theta)+e\bigl[\Delta_i(\theta)+B_i(a_{-i},\theta)\bigr],
+\]
+where \(B_i\) is increasing in rival actions. The choice of scale is endogenous and can vary across private types even in the same state. It is the same on both sides for a fixed type: let \(k_i\) be its smallest posterior-best scale. The smallest best reply is either \((0,k_i)\) or \((1,k_i)\), with a threshold tie resolved downward. The first update from literal minima is already at least the vector of type-specific lower optima, so iteration from those lower optima yields the same least equilibrium. Strict threshold upgrades then describe its chronology.
+
+We prescribe the full terminal action law in each state, not just participation rates or coalitions. In each of a nonempty collection of reserve states \(r\), the target is deterministic and all-upper at a scale vector \(k^r\). Require \(v_i(k_i^r,r)\ge v_i(j,r)\) for every \(j\), and one permutation in which every actor's raw threshold gain is nonnegative when it moves, with predecessors at their prescribed upper scales and successors at their prescribed lower scales. Each class \((i,k)\) used at an upper action in the target must be covered by some reserve state with \(k_i^r=k\). In the inward perturbation, add \(s_i>0\) to both \(v_i(k_i^r,r)\) and \(\Delta_i(r)\) in each reserve state. Other states do not change. Reserve states may themselves be charged. All state priors are fixed and positive.
+
+\begin{theorem}[Finite support with endogenous scales]
+\label{thm:path-batch-scales}
+Along any positive bonus sequence tending componentwise to zero, the existence of exact implementations with uniformly bounded private seed support in the charged states is equivalent to the matrix version of the path-batch test below. The same criterion governs bounded expected log support with unrestricted public disclosures, where the charge is computed state by state conditional on the public disclosure. If all states are charged, it also decides whether the observed private alphabets can stay bounded. For rational explicit-table primitives and target, the test takes polynomial time in the explicit input size.
+\end{theorem}
+
+\paragraph{Test.}
+The context is \(c=(\theta,k_1,\ldots,k_n,A)\), where \(A\) denotes eventual upper-side actors. Its nonnegative mass projects to the prescribed actual terminal actions. Use subset places \(S\subseteq A\) describing which actors have crossed. A crossing edge for actor \(i\) of class \((i,k_i)\) carries, in that class's coordinates, the strategic gain at the edge and the scale comparisons
+\[
+v_i(k_i,\theta)-v_i(j,\theta),\qquad j\ne k_i.
+\]
+All other coordinates are zero. Atom endpoints and inventory are as in Section~\ref{sec:path-batch}: singleton moves in charged states, and contiguous paths within one context in uncharged states. Replace scalar actor accounts by the matrix of class rows. Require a nonnegative aggregate in every active row. A row with zero aggregate must be zero in every feasibility-tested macro firing; other rows must be nonnegative. Test both endpoint closures and prune as in the binary criterion.
+
+For each positive-mass inactive class, the full terminal action law identifies its scale. Check its pooled scale comparisons at the target: strictly positive against every smaller scale, nonnegative against every larger scale; also check that its pooled terminal threshold gain is nonpositive. These are fixed linear moments of the actual target: no inactive type occurs in a reserve state. They do not vary along the bonus sequence.
+
+The proof below is complete when read together with the proof of Theorem~\ref{thm:statewise-path-batch}: it goes through the proof of Theorem~\ref{thm:statewise-path-batch} and states what changes at each step; a step that is not mentioned is unchanged, and the measure-theoretic details of Sections~\ref{sec:path-batch-necessity} and~\ref{sec:path-batch-public} are not repeated.
+
+\begin{proof}
+\emph{Rows of a label.} Since the scale choice does not depend on rivals' actions, a comparison row of a label is the sum over its scenarios of \(v_i(k,\theta)-v_i(j,\theta)\). An active label meets each of its scenarios exactly once, at its crossing edge, so every row of the label is the sum of the corresponding rows of its crossing edges; the bonus adds \(s_i\) to the strategic row and to each comparison row of class \((i,k_i^r)\) in reserve state \(r\).
+
+\emph{Necessity: ranks.} The clock of Section~\ref{sec:path-batch-necessity} is assigned per actor, step of the iteration, and scale class. Serialize simultaneous moves, which only increases strategic gains because \(B_i\) is increasing, and leaves scale comparisons unchanged. Positive batches receive disjoint intervals according to their combined-state masses, and their types draw independent uniform ranks there. Keep each actor's own scale as local metadata and the inactive rank as an isolated symbol. For a type of an active batch, the posterior strategic gain against its serialized predecessors is positive, its comparisons against smaller scales are positive and those against larger scales are nonnegative; so the own-rank signed measure of every row of every batch, bonus included, is nonnegative.
+
+\emph{Necessity: limits.} Compactify joint rank laws together with the realized scale and ordered-activation modes. Each actor's scale and side are functions of its own type. For a charged product component, conditioning on a fixed scale vector and terminal adopter set is rectangular: it imposes an own-coordinate event on each actor. It preserves product structure and makes the context invariant when one actor's rank is resampled or reversed. Store the actual chronological mode to resolve limiting numeric ties in uncharged states. Test each row against nonnegative continuous functions of own rank. The bonus enters only through reserve-state terms of size \(s_i\), so the limiting raw signed measures are nonnegative, and a row with zero total is identically zero.
+
+\emph{Necessity: closures.} In each uncharged tuple split its path into maximal equal-rank atoms; take singletons in charged states. The expected atom counts form a static matrix-feasible flow. The first-exit argument from Section~\ref{sec:path-batch-necessity} now applies to the row vector. In particular, the charged tail omitted after an earliest exit changes every row by \(o(B_C(t))\), with \(B_C(t)\) the charged first-exit mass near the first-exit time; the bound uses only the rank-resampling estimate and finitely many bounded rows. Uncharged stretches concatenate within their fixed context. The finite cutoff linear program bounds the mass crossing an unreachable output by a constant times the maximum row-constraint error. Thus forward and reverse closures retain all positive atom endpoints. No scalar sign restriction is used. With public disclosures use the same posterior-weighted compactness as for binary actions (Section~\ref{sec:path-batch-public}). Integrate actual atom counts, then apply the cutoff proof branchwise relative to the fixed global closure at each pruning pass: every branch atom and its needed concatenations are globally supported almost surely, and a globally tight row is tight almost surely locally. This preserves the prescribed pooled law without requiring any branch to attain it.
+
+\emph{Necessity: inactive moments.} An inactive type of scale \(k\) has \(k\) as its smallest posterior-best scale and a nonpositive terminal threshold gain; pooling over the inactive types of a class preserves these strict and weak inequalities. No inactive type occurs in a reserve state, whose target is all-upper, so these moments do not involve the bonus.
+
+\emph{Sufficiency: nominal chart.} Take the finite macro chart from the two closure schedules and positive-inventory interpolation in Section~\ref{sec:path-batch-sufficiency}. In charged states use independent private micro ranks conditional on each finite macro-history key; in uncharged states use one common micro rank plus position within each atom. Pool labels only within a class; pool the inactive types of each class into one label, which by the inactive checks strictly prefers its scale to every smaller scale, weakly prefers it to every larger scale, and weakly prefers the lower side at the terminal profile. Interior micro labels have the corresponding nonnegative macro row vector divided by the mesh size; total boundary deficit in each finite chart is \(O(1/M)\) for \(M\) micro ranks.
+
+\emph{Sufficiency: reserve.} When a reserve state appears in the nominal chart, its terminal upper vector forces the class of each actor: its lower scale and upper scale coincide. Consequently the bonus adds \(s_i\) to every own comparison row and the strategic row in that reserve. Scaling its nominal distribution by \(1-\tau_r\) does not reduce any raw row contribution if \(\tau_r\) is small enough, since \((1-\tau_r)(g+s_i)\ge g\) for every bounded raw reserve row \(g\). Divide the reserved probability into actor-specific cohorts. In a cohort funding actor \(i\), its safe-order predecessors get pure reserve-only labels before any nominal label, and its successors get pure reserve-only labels after the nominal chart; each such label identifies the cohort. A pure label prefers its prescribed scale \(k_j^r\) strictly, because of the bonus, and crosses with gain at least \(s_j\) by the safe order. Only \(i\) draws from the compatible nominal labels being funded, those of class \((i,k_i^r)\) (with a dedicated middle label available for unused reserve). At these labels the safe-order strategic gain is nonnegative and \(v_i(k_i^r,r)\ge v_i(j,r)\), so each funded label receives at least \(s_i\) per unit reserve mass on every row. Coverage gives every active class such a reserve. A fine enough mesh pays all boundary deficits and leaves room for a strictly positive crumb on each remaining active label. Each cohort is one product law even when the number of funded labels grows.
+
+\emph{Sufficiency: least equilibrium.} Every planned activation and its scale constraints are now strict, the fixed inactive moments ensure terminal obedience, and all reserve outcomes remain the prescribed upper vector. The induction of Section~\ref{sec:path-batch-sufficiency} over the pure early labels, the nominal labels, the middle labels and the pure late labels gives exactly the proposed least equilibrium, each type at its planned scale.
+
+\emph{Running time and alphabets.} All linear programming operations are the commodity-flow operations of Section~\ref{sec:path-batch-algorithm}, with additional linear rows. The number of scale/terminal contexts, subset places, and commodities is polynomial in the explicit action table. If all states are charged there are only singleton nominal atoms; use one micro rank and no boundary repair, so the finite chart also bounds actual alphabets. The reverse implication takes the whole finite private label tuple as the seed.
+\end{proof}
+
+\paragraph{Why the bonus must address scale.}
+A one-actor example already rules out merely adding to the threshold premium in this extension. Let two states \(B,G\) be equiprobable, and use two aligned scales. The difference \(v(1,\theta)-v(0,\theta)\) is \(-1\) in \(B\) and \(+1\) in \(G\); the threshold gain is \(1\) in both. Prescribe upper scale 1 in both states. The binding row test pools the two states in one activation, with strategic gain positive and scale margin zero. Yet under any experiment every label used on the target must strictly favor scale 1 to scale 0, since a tie selects the smaller scale. Their total scale margin is zero, so no such experiment exists if only the threshold gain is increased. Adding the stated scale-side bonus in \(G\) makes pooling strict and implements the target. If coverage of a scale-0 reserve is desired, add a separate reserve state prescribing upper scale 0 and leave \(B,G\) equally likely conditional on their pair; this does not change the scale-1 argument.
+
+\subsection{Partially specified terminal laws (sketch)}
+\label{sec:partial}
+
+This subsection is a sketch. It states no theorem, and the argument below is an outline, not a complete proof; no other result of the paper uses it.
+
+The criterion should allow a rational linear polytope of terminal-action
+laws, for example prescribing lower/upper coalitions with unrestricted
+scales. Reserve outcomes remain deterministic and every potentially
+active class must have a compatible reserve as above. An inactive
+class's strict comparison can now vanish along a convergent sequence
+of terminal laws, so a strict donor step is needed.
+
+Let \(P\) be the target polytope intersected with all \emph{weak}
+inactive comparisons, including the terminal strategic inequalities.
+For a lower class \(c=(i,k)\), write \(m_c\) for its terminal mass and
+\(\lambda_{cj}\) for its pooled scale margin against \(j<k\). Whenever
+\(m_c\) can be positive on the current \(P\) but a required \(\lambda_{cj}\)
+cannot, impose \(m_c=0\) and repeat. These are rational linear
+programs. Every actual law survives: if the class is used, its
+typewise strict comparison implies \(\lambda_{cj}>0\). At stability, if
+\(P\ne\varnothing\), average one positive witness for each remaining
+required comparison to obtain a donor law \(d\) with strict margins
+wherever a class can be positive. Classes with no strict
+comparisons need no witness. Use this stable \(P\) as the terminal
+law constraint in the binding path-batch test.
+
+For necessity one would argue by the same compactification: limits of actual
+laws lie in \(P\), and the cutoff proof applies to their flow
+supports. For sufficiency, mix the winning binding chart with a
+finite nominal chart for \(d\) of state-independent weight
+\(\eta>0\). The donor uses any activation order in each terminal
+context; it need not satisfy active incentives. Give \emph{active}
+labels distinct chart tags, but pool \emph{all inactive} labels by
+own scale across charts. Weak inactive rows hold by convexity and
+each required strict row receives a positive contribution from
+the donor. The tags are private: public revelation of the donor
+chart would defeat this pooling step.
+
+The donor adds only \(O(\eta)\) total active deficit and a fixed
+number of charged-state seed components. Choose \(\eta\) and the
+binding chart's micro-mesh error small relative to the strict
+reserve capacity and repair both deficits with compatible reserve
+marginals and strict crumbs. Reserve outcomes do not change.
+Elsewhere the realized law is the convex combination of the two
+nominal laws and satisfies every target constraint. This would give
+uniformly bounded charged support (and observed alphabets in the
+all-charged case). Free public disclosure should obey the same
+criterion by global-flow necessity, imposing the terminal and
+donor tests on the aggregate law, not the branch laws. We do not claim these statements as proved.
+
+\subsection{Nonaligned menus with fixed-prior calibration blocks}
+\label{sec:nonaligned-calibration}
+
+A type's optimal lower scale and optimal upper scale can be different.
+Consider ordered lower and upper menus \(L_i,H_i\) with utility
+\[
+ v_i(a_i,\theta)+{\bf1}\{a_i\in H_i\}B_i(a_{-i},\theta),
+\]
+where \(B_i\) is increasing. Each type has a smallest posterior-optimal
+lower endpoint \(l\) and upper endpoint \(h\). These are local to its
+message and need not be inferable from its final action. A type either
+stays at \(l\) or makes one strict strategic move from \(l\) to \(h\).
+We require the full actual terminal-action law in every state.
+
+The reserve here is a collection of \emph{calibration blocks}. A block
+consists of raw-payoff-identical state copies with positive fixed
+conditional probabilities within the block. All copies prescribe the
+same deterministic upper profile \(h^r\). Raw lower payoffs are flat on
+each actor's lower menu in this block. Its prescribed \(h_i^r\) strictly
+beats all other upper actions there, and strictly beats every lower
+action at all rival profiles. For each possible target upper endpoint
+\(h\) of actor \(i\), some block has \(h_i^r=h\).
+Index the copies by lower profiles \(b\in\prod_i L_i\), with full
+support and uniform own marginals on each \(L_i\) (product-uniform is one
+choice). The inward perturbation in copy \(b\) adds \(s_i\) to lower
+action \(b_i\) and \(2s_i\) to upper action \(h_i^r\). All copies in a block
+are either charged or uncharged.
+
+\begin{proposition}[Nonaligned endpoint classes]\label{prop:nonaligned}
+Collapse each calibration block to its single raw-payoff state with the
+same total prior and target. The path-batch matrix test, using active rows
+indexed by \((i,l,h)\), decides bounded latent support in the charged
+states of the original expanded game, also under the public
+expected-log-support charge. This is polynomial for explicit rational
+tables. If all states are charged, it also decides bounded observed
+alphabets. The calibration conditions are substantive; the proposition
+does not cover a generic nonaligned reserve.
+\end{proposition}
+
+The proof is written in the same way as that of Theorem~\ref{thm:path-batch-scales}: it states the changes to the proofs of Theorems~\ref{thm:statewise-path-batch} and~\ref{thm:path-batch-scales}.
+
+\begin{proof}
+In the collapsed linear program an active type's rows are its comparisons of \(l\)
+against every other lower action, of \(h\) against every other upper
+action, and its strategic gain from \(l\) to \(h\) against its current
+rivals. A context now records, for each actor, its lower endpoint, and for each active actor also its upper endpoint, together with the state and the set of eventual upper-side actors. An active actor's lower endpoint is not visible in the target, so the context masses are nonnegative variables of the linear program, constrained only to project to the prescribed terminal-action law; the positive initial and terminal places are those of the maximal vector, and the averaging and pruning arguments of Section~\ref{sec:path-batch-algorithm} apply to these additional variables without change. Allow these rows weakly at the binding game, with zero-total
+rows tight in each allowed batch. Inactive types pool by their actual
+lower action: they must strictly prefer it to every smaller lower action,
+weakly prefer it to every larger lower action, and weakly prefer it to
+\emph{each} upper alternative at the final rival actions. These inactive
+comparisons are fixed linear moments of the actual targets; an unused
+upper endpoint need not be assigned to a low type.
+
+For necessity, keep each actor's endpoints and activity flag as local
+metadata. Conditioning a product component on all these attributes is
+rectangular. This gives the fixed contexts needed in the cutoff proof,
+even when only one endpoint is visible in the target. Raw-identical
+copies can be merged after taking limits: copies of one block have the same rows, so the image of a winning vector of the expanded game, with each copy mapped to the collapsed state, is static feasible, and firings map to firings, so the closures of the image contain the images of the closures. In the public case take
+posterior-weighted compact limits with the \emph{original} copy-specific
+support charges first. In each limiting public branch all
+positive-posterior charged copies have finite mixtures; taking the
+finite union within a block then preserves a finite mixture in that
+branch. This uses no inequality substituting a pooled log charge for
+the original statewise charges. Global pruning then applies to the
+integrated flow exactly as before.
+
+For sufficiency take a finite macro chart and the same independent
+charged or common-shift uncharged micro ranks as before. Replicate
+each block's nominal joint law with the \emph{same} labels in each
+copy, proportionally to the copy's prior. Thus at any nominal own
+type its lower-choice bonus difference averages to zero within the
+block: either lower action is the designated one with the same
+probability. Raw lower differences there already vanish. By the
+prescribed deterministic upper target, each nominal upper comparison
+gains \(2s_i\), and the strategic comparison gains
+\((2-1/|L_i|)s_i\), independently of the hidden \(l\) and the rival
+context. Scaling all nominal copies of a block by the same
+\(1-\tau_r\), with \(\tau_r\) sufficiently small relative to the bonuses,
+cannot reduce any nominal row of that block relative to its raw
+contribution.
+
+Use the remainder in each copy as a product reserve. For any intended
+label of class \((i,l,h)\), use a compatible block with \(h_i^r=h\)
+and a copy with \(b_i=l\). In that copy all its side and strategic rows
+are strictly positive. Give it enough marginal probability to cover the
+small micro-rank boundary deficit and a strict crumb. The desired
+marginals can be chosen independently for each actor because the
+reserve's gain signs hold at all rival choices. Put unused marginal
+mass on fresh copy-only labels of the same upper profile. This
+maintains exact priors and terminal outcomes, leaves inactive labels
+unchanged, and adds a fixed number of product components in charged
+copies. Strict side comparisons and strict scheduled strategic moves
+give the desired least equilibrium. The numbers of latent endpoint
+contexts and commodities are polynomial in the explicit action table;
+products of endpoint counts are bounded by powers of the full
+profile count.
+\end{proof}
+
+It would be incorrect to assign every reserve-state occurrence of a
+type to that state's primitive lower optimum. For example, with one
+actor, lower actions 0 and 1, and upper action 2, take prior probabilities
+\(2/5,3/5\) and payoffs \((0,1,2)\) and \((3,0,2)\). The pooled type
+has expected payoffs \(9/5\), \(2/5\) and \(2\), so it
+chooses 2, but its lower optimum is 0, not the first state's primitive
+optimum 1. Forcing the first state's mass into lower class 1 deprives
+class 0 in the other state of the credit it needs to adopt. Calibration
+copies avoid this restriction: a nominal label is replicated across the
+block, while only the small repair mass distinguishes copies.
+
+\section{Scope and programs}\label{sec:scope}
+The programs check the joint-only example, the batch count of a geometric schedule of the kind used in the proof of Proposition~\ref{prop:families}, and explicit finite charts for the binary and aligned-scale cases, and the bonus cancellation and repaired rows of calibration blocks. The program \texttt{check\_boundaries.py} comes from the first draft: it decides fixed fixtures with single-edge moves in every state, that is, the criterion of Theorem~\ref{thm:statewise-path-batch} with every state charged, and three fixtures of a budget form for bad states only that belongs to the first draft and supports no statement of this paper. No program implements the polynomial commodity-flow algorithm; fixtures are decided by exact enumeration of basic solutions. The examples use rational checks on small instances rather than a claim that the production of an explicit signal alphabet has polynomial output size. The theorem decides whether capacity can be bounded, not the smallest capacity or the rate of seed-support divergence in all cases.
+
+\section{How this work was carried out}\label{sec:how}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Astra~6.2 (OpenAI) and Claude Fable~5.2 (Anthropic), inside his own AI modeling tool, Economic Modeling Studio (``The Studio''), \url{https://github.com/tatashbar/Economic-Modeling-Studio}, under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the results, their proofs, the first programs and the first draft were obtained mainly with Astra~6.2; Claude Fable~5.2 was used for the independent checks described below and for the corrections that came out of them. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} Theorem~\ref{thm:statewise-path-batch}, in both directions, with and without public disclosure, with its running time and its claims on observable alphabets, the pooled inactive condition \eqref{eq:batch-low}, the reduction for a free target in \(G\), the fact on concatenated atoms in Section~\ref{sec:path-batch-algorithm}, the example of Section~\ref{sec:path-batch-joint-only} and Proposition~\ref{prop:families} are proved in the text; the proofs contain no computer-assisted step. Theorem~\ref{thm:path-batch-scales} and Proposition~\ref{prop:nonaligned} are proved in the text, by proofs that state the changes to each step of the proof of Theorem~\ref{thm:statewise-path-batch} and do not repeat the unchanged steps. Section~\ref{sec:partial}, on partially specified terminal laws, is a sketch and states no theorem. The examples after Theorem~\ref{thm:path-batch-scales} and Proposition~\ref{prop:nonaligned} are checked by direct computation in the text. Quoted and not proved here: the polynomial-time solution of linear programs \cite{Khachiyan}, on which the running time rests, and the results of the works discussed under related work. The steps taken from the companion texts \cite{AtFinite,AtCapacity} are proved again here in the form used. Every proof was checked again, step by step, in a separate AI-assisted check. It found no false theorem. It found that a sentence of the abstract of the first draft, on proper subsets of the states, was false for the paper's own example, in which the two bad states of Section~\ref{sec:path-batch-joint-only} cannot be bounded together; the abstract now speaks of the states other than the reserve and names the reserve state in which the bonus is paid. The definition of a winning vector now names the static vector whose support and tight players define the firings, the induction of Section~\ref{sec:path-batch-sufficiency} now includes the middle labels, Proposition~\ref{prop:families} now covers the family of all subsets, Theorem~\ref{thm:statewise-path-batch} now states its sufficiency claim at every positive bonus, with the proof, and the proofs that state only the changes to the main proof, and the sketch, are marked as such. The criterion was implemented twice more from the text, in exact rational arithmetic with explicit path atoms, by separate programs. In the game of Section~\ref{sec:path-batch-joint-only} both found that it wins for exactly the six charged sets that do not contain both bad states, and fails, after two pruning passes, for the two that do; one of them also found the version with three bad states and reserve gain \(3/2\) failing exactly when all three bad states are charged, among all 16 charged sets. For the pairs of Proposition~\ref{prop:families} with three ordinary states, all 7 forbidden sets and all 8 charged sets gave a win exactly when the charged set does not contain the forbidden set, and the batches of the proof were exactly balanced, in finitely many batches, for 3, 4 and 6 ordinary states, every size of the forbidden set and every number of uncharged states. The finite design of Section~\ref{sec:path-batch-sufficiency} was built exactly as written for the game of Section~\ref{sec:path-batch-joint-only} with \(B_1\) charged, at \((L,s,\tau)=(40,1/5,1/6)\) and \((60,1/10,1/11)\): the least equilibrium, computed by iteration from all-low, gave exact full adoption in every state, the hidden support in \(B_1\) was 2, and the largest alphabet grew with \(L\), from 86 to 126 labels; without the reserve cohorts full adoption failed. On 24 random weakly feasible games with two or three players the empty charged set always won and no charged family failed to be downward closed. The six fixtures of \texttt{check\_boundaries.py}, read as two-state games, kept their verdicts under the criterion of Theorem~\ref{thm:statewise-path-batch} with the bad state charged, whether or not \(G\) is charged; for the interactive two-player fixture that fails, an exact linear program over charts with at most six ranks per player found no weak chart, with least violation falling from \(11/40\) to about \(6\times10^{-10}\). The four programs that came with the first draft reproduced their recorded output exactly, apart from line endings. The release text, including the statement of Theorem~\ref{thm:statewise-path-batch} at every positive bonus, the second schedule of the example of Section~\ref{sec:path-batch-joint-only} and the checks added to Proposition~\ref{prop:families}, was checked again line by line in a final independent check, which rebuilt four small games in exact arithmetic with the least equilibrium computed from all-low; the programs of that check are not included. No case contradicted the text. The references with a DOI were checked against their Crossref records and the companion texts against their public sources. Of Morris, Oyama and Takahashi we read the published article (Section~6.5 and Theorem~A.1) and the supplement (Supplemental Appendices~B.2.3, B.2.4 and B.2.6); of Fraca and Haddad, the author copy (Theorem~20 and Algorithm~2); the descriptions of the other works were checked against their abstracts or bibliographic records. A keyword search of arXiv, the web and GitHub on 11 December 2026 found no earlier work with state-dependent constraints on the support of signals, no earlier proof that such constraints cannot be checked one state at a time, and, apart from the companion texts, no earlier use of continuous Petri nets or multicommodity flows in information design.
+
+\textbf{Limits:} In Section~\ref{sec:path-batch} actions are binary, and in Section~\ref{sec:path-batch-scales} each player crosses one strategic threshold; the games are finite and supermodular, the prior is fixed and the payoff table is given explicitly, so the running time is polynomial in a table whose size grows as \(2^n\) in the number of players. For succinctly encoded payoffs the choice of a largest chargeable collection is NP-hard (Proposition~\ref{prop:families}). The test decides whether the charged-state support can stay bounded; it does not compute the smallest bound or the rate at which the support grows when it cannot. Necessity, the public result and the polynomial running time rest on the proofs alone: no program tests necessity, no program implements the commodity-flow algorithm, and the commodity encoding was checked by argument only. The random games tested all won for every charged set, so they do not exercise failures; failures were tested only on the constructed examples. The proofs of Theorem~\ref{thm:path-batch-scales} and Proposition~\ref{prop:nonaligned} state only the changes to the proof of Theorem~\ref{thm:statewise-path-batch}, and in Proposition~\ref{prop:nonaligned} the merging of copies in the public case was not checked in depth; Section~\ref{sec:partial} is a sketch. Of the published programs, \texttt{check\_boundaries.py} contains three fixtures of the first draft that support no statement of this paper; in \texttt{check\_path\_commodities.py} the part on a weakly safe reserve checks only an arithmetic identity, and its finite charts are checked through strict serialized label bills, not by computing the least equilibrium; \texttt{check\_aligned\_scales.py} verifies one given winning schedule and does not run the pruning to a decision; and \texttt{check\_calibration\_blocks.py} does not check the example after Proposition~\ref{prop:nonaligned}. The other checks described above were made with separate programs that are not included. The entry for Khachiyan was not checked against a registry. The checks share the limits of AI-assisted checking, and the results have not yet been peer reviewed.
+
+{\sloppy\textbf{Programs and saved outputs:} The four programs are written in Python~3 and are at \url{https://github.com/tatashbar/finite-seed-statewise-constraints-coordination-games}, in the folder \texttt{code}. They use only the standard library and exact rational arithmetic, and each runs on its own. \texttt{check\_path\_commodities.py} (about 20 seconds) checks that one loopless commodity supports recombined orders, decides the joint-only example embedded in a four-state game with one dormant state for four charged sets and a game with one mixed-sign uncharged state, builds explicit finite charts with micro ranks and a product reserve for \(B_1\) or \(B_2\) charged, checks the credit that one weakly safe reserve cohort supplies, and counts the batches of a geometric schedule of the kind used for Proposition~\ref{prop:families}, in a variant that finishes all pending histories at each batch. \texttt{check\_aligned\_scales.py} (about 20 seconds) verifies a given winning schedule against the static maximal support and both closures in a two-actor aligned-scale game, builds the exact strict finite chart for each of two scales, and checks the zero aggregate scale margin of the example after Theorem~\ref{thm:path-batch-scales}. \texttt{check\_calibration\_blocks.py} (about a second) checks exact cancellation of the lower-choice bonus across calibration copies and strict repaired rows. \texttt{check\_boundaries.py} (about a second) decides six fixtures with single-edge moves, as described in Section~\ref{sec:scope}; gain-mode fixtures are restricted to games in which every order of a cohort has the same total gain, and the pooled inactive condition is checked by hand, not by the program. The file \texttt{code/README.md} gives the command of each program and what it does not check; the saved outputs are in \texttt{code/outputs}. The proofs establish the results; the programs check finite instances of the constructions.\par}
+
+\begin{thebibliography}{20}
+\small\raggedright
+\setlength{\itemsep}{1pt}
+\bibitem{AtCorr} Atashbar, T. (2026). The Cost of Private Correlation in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25107860}{doi:10.5281/zenodo.25107860}.
+\bibitem{AtExpected} Atashbar, T. (2026). Expected Communication in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25105864}{doi:10.5281/zenodo.25105864}.
+\bibitem{AtRate} Atashbar, T. (2026). How Many Private Messages Does Coordination Require? A Sharp Rate for Implementation in the Smallest Equilibrium. Zenodo. \href{https://doi.org/10.5281/zenodo.25105024}{doi:10.5281/zenodo.25105024}.
+\bibitem{AtCapacity} Atashbar, T. (2026). The Value of Private Message Capacity: Algebraic Criteria and a Hierarchy of Rates. Zenodo. \href{https://doi.org/10.5281/zenodo.25105799}{doi:10.5281/zenodo.25105799}.
+\bibitem{AtFinite} Atashbar, T. (2026). When Do Finitely Many Private Messages Suffice? Exact Implementation and Bounded Approximation in Coordination Games. Zenodo. \href{https://doi.org/10.5281/zenodo.25105734}{doi:10.5281/zenodo.25105734}.
+\bibitem{BFHH} Blondin, M., A. Finkel, C. Haase, and S. Haddad (2017). The Logical View on Continuous Petri Nets. \emph{ACM Transactions on Computational Logic} 18(3), 1--28. \href{https://doi.org/10.1145/3105908}{doi:10.1145/3105908}.
+\bibitem{CohenRothblum} Cohen, J. E., and U. G. Rothblum (1993). Nonnegative Ranks, Decompositions, and Factorizations of Nonnegative Matrices. \emph{Linear Algebra and its Applications} 190, 149--168. \href{https://doi.org/10.1016/0024-3795(93)90224-C}{doi:10.1016/0024-3795(93)90224-C}.
+\bibitem{FH} Fraca, E., and S. Haddad (2015). Complexity Analysis of Continuous Petri Nets. \emph{Fundamenta Informaticae} 137(1), 1--28. \href{https://doi.org/10.3233/FI-2015-1168}{doi:10.3233/FI-2015-1168}.
+\bibitem{Khachiyan} Khachiyan, L. G. (1979). A Polynomial Algorithm in Linear Programming. \emph{Soviet Mathematics Doklady} 20, 191--194.
+\bibitem{KLE} Kumar, G. R., C. T. Li, and A. El Gamal (2014). Exact Common Information. In \emph{Proceedings of the 2014 IEEE International Symposium on Information Theory}, 161--165. \href{https://doi.org/10.1109/ISIT.2014.6874815}{doi:10.1109/ISIT.2014.6874815}.
+\bibitem{LSZ} Li, F., Y. Song, and M. Zhao (2023). Global Manipulation by Local Obfuscation. \emph{Journal of Economic Theory} 207, 105575. \href{https://doi.org/10.1016/j.jet.2022.105575}{doi:10.1016/j.jet.2022.105575}.
+\bibitem{MPT} Mathevet, L., J. Perego, and I. Taneva (2020). On Information Design in Games. \emph{Journal of Political Economy} 128(4), 1370--1404. \href{https://doi.org/10.1086/705332}{doi:10.1086/705332}.
+\bibitem{MOT} Morris, S., D. Oyama, and S. Takahashi (2024). Implementation via Information Design in Binary-Action Supermodular Games. \emph{Econometrica} 92(3), 775--813, and its Supplemental Material. \href{https://doi.org/10.3982/ECTA19149}{doi:10.3982/ECTA19149}.
+\bibitem{Vavasis} Vavasis, S. A. (2009). On the Complexity of Nonnegative Matrix Factorization. \emph{SIAM Journal on Optimization} 20(3), 1364--1377. \href{https://doi.org/10.1137/070709967}{doi:10.1137/070709967}.
+\bibitem{Wyner} Wyner, A. D. (1975). The Common Information of Two Dependent Random Variables. \emph{IEEE Transactions on Information Theory} 21(2), 163--179. \href{https://doi.org/10.1109/TIT.1975.1055346}{doi:10.1109/TIT.1975.1055346}.
+\end{thebibliography}
+\end{document}

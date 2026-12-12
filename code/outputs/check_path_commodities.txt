@@ -1,0 +1,10 @@
+one loopless 4-actor commodity supports four orders, including two implicit recombinations
+charge=-: True [(21, 17, 17, 19)]
+charge=B1,D: True [(19, 17, 17, 18)]
+charge=B2,D: True [(19, 17, 17, 18)]
+charge=B1,B2,D: False [(17, 17, 8, 4)]
+one mixed-sign uncharged state works; treating it as charged fails
+B1 charged: K=64, bonuses=1/5,1/4, charged seed 2, exact strict adoption in B1/B2/G
+B2 charged: K=100, bonuses=1/8,1/6, charged seed 2, exact strict adoption in B1/B2/G
+weak-safe G repair works with genuinely negative empty-set gain
+sharp geometric macro-date thresholds verified at endpoints and just across a boundary
